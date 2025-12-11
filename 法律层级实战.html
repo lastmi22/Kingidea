@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注安法律层级实战演练</title>
+    <style>
+        :root {
+            --primary-bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-sub: #7f8c8d;
+            --brand-color: #3498db;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --law-tag-bg: #e8f4fd;
+            --law-tag-text: #2980b9;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--primary-bg);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            min-height: 400px;
+        }
+
+        header {
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .stats-bar span strong {
+            color: var(--brand-color);
+            font-size: 1.1rem;
+        }
+
+        .question-badge {
+            display: inline-block;
+            background: var(--text-main);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .law-display {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin: 15px 0 25px;
+            padding: 15px;
+            background: var(--law-tag-bg);
+            color: var(--law-tag-text);
+            border-radius: 10px;
+            line-height: 1.5;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.03);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .highlight-trap {
+            color: #e74c3c !important; 
+            font-weight: 900;
+            font-size: 1.1em;
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            margin: 0 2px;
+            display: inline-block;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .mode-identify .options-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .mode-compare .options-grid {
+            grid-template-columns: 1fr;
+        }
+
+        button.option-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 60px;
+            white-space: nowrap; 
+        }
+
+        button.option-btn:hover {
+            border-color: var(--brand-color);
+            color: var(--brand-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.15);
+        }
+
+        button.correct {
+            background-color: var(--success-color) !important;
+            border-color: var(--success-color) !important;
+            color: white !important;
+        }
+        button.correct .highlight-trap { color: white !important; text-decoration-color: white !important; }
+
+        button.wrong {
+            background-color: var(--error-color) !important;
+            border-color: var(--error-color) !important;
+            color: white !important;
+            opacity: 0.6;
+        }
+        button.wrong .highlight-trap { color: white !important; }
+
+        .feedback-area {
+            margin-top: 20px;
+            min-height: 40px;
+            font-size: 0.95rem;
+            padding: 10px;
+            border-radius: 8px;
+            display: none; 
+        }
+
+        .feedback-area.visible {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-success { background: #e8f8f5; color: #27ae60; }
+        .feedback-error { background: #fdedec; color: #c0392b; }
+
+        .next-btn {
+            width: 100%;
+            background: var(--brand-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            display: none;
+        }
+        
+        .reset-btn {
+            margin-top: 20px;
+            background: transparent;
+            border: none;
+            color: #999;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper">
+    <div class="game-card">
+        <header>
+            <h1>🛡️ 注安法规实战演练</h1>
+            <div class="stats-bar">
+                <span>得分: <strong id="score">0</strong></span>
+                <span>连胜: <strong id="streak">0</strong></span>
+            </div>
+        </header>
+
+        <div id="game-content"></div>
+
+        <div id="feedback" class="feedback-area"></div>
+        <button id="next-btn" class="next-btn" onclick="Game.nextLevel()">下一题</button>
+        
+        <div style="text-align: center;">
+            <button class="reset-btn" onclick="location.reload()">如有显示异常，点此刷新</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    
+    // --- 核心数据库 ---
+    // 为了防止逻辑混淆，Department Rule 的 Level 我们虽然设为 60，但会通过 checkComparable 函数单独控制
+    const LAW_DB = [
+        // --- 法律 (90) ---
+        { name: "《中华人民共和国安全生产法》", type: "法律", level: 90 },
+        { name: "《中华人民共和国消防法》", type: "法律", level: 90 },
+        { name: "《中华人民共和国特种设备安全法》", type: "法律", level: 90 },
+        
+        // --- 行政法规 (80) ---
+        { name: "《女职工劳动保护<span class='highlight-trap'>特别</span>规定》", type: "行政法规", level: 80, isTrap: true },
+        { name: "《建设工程安全生产管理条例》", type: "行政法规", level: 80 },
+        { name: "《危险化学品安全管理条例》", type: "行政法规", level: 80 },
+        { name: "《生产安全事故报告和调查处理条例》", type: "行政法规", level: 80 },
+
+        // --- 地方性法规 (70) ---
+        { name: "《北京市安全生产条例》", type: "地方性法规", level: 70 },
+        { name: "《上海市安全生产条例》", type: "地方性法规", level: 70 },
+        { name: "《广东省安全生产条例》", type: "地方性法规", level: 70 },
+
+        // --- 部门规章 (60) ---
+        // 注意：部门规章和地方性法规/地方政府规章不能比
+        { name: "《注册安全工程师分类管理办法》", type: "部门规章", level: 60 },
+        { name: "《生产经营单位安全培训规定》", type: "部门规章", level: 60 },
+        { name: "《建设项目安全设施“三同时”监督管理办法》", type: "部门规章", level: 60 },
+
+        // --- 地方政府规章 (50) ---
+        // 在本地体系内，地方性法规 > 地方政府规章，这是可以比的
+        { name: "《北京市生产安全事故报告和调查处理办法》", type: "地方政府规章", level: 50 },
+        { name: "《上海市危险化学品安全管理办法》", type: "地方政府规章", level: 50 }
+    ];
+
+    window.Game = {
+        score: 0,
+        streak: 0,
+        currentData: null,
+        
+        init() {
+            this.nextLevel();
+        },
+
+        getRandomLaw() {
+            if (!LAW_DB || LAW_DB.length === 0) return null;
+            return LAW_DB[Math.floor(Math.random() * LAW_DB.length)];
+        },
+
+        nextLevel() {
+            try {
+                const fb = document.getElementById('feedback');
+                fb.className = 'feedback-area';
+                fb.innerHTML = '';
+                document.getElementById('next-btn').style.display = 'none';
+
+                const mode = Math.random() > 0.5 ? 'identify' : 'compare';
+                
+                if (mode === 'identify') {
+                    this.setupIdentifyMode();
+                } else {
+                    this.setupCompareMode();
+                }
+            } catch (e) {
+                console.error("Critical Error:", e);
+                location.reload(); 
+            }
+        },
+
+        setupIdentifyMode() {
+            const law = this.getRandomLaw();
+            this.currentData = { answerValue: law.type, mode: 'identify', law: law };
+
+            let hint = "请判断该文件的法律层级：";
+            if (law.isTrap) {
+                hint = "⚠️ 警惕：请注意名称中的 <span style='color:#e74c3c;font-weight:bold'>红色关键词</span> ！";
+            }
+
+            let html = `
+                <div class="question-badge">📝 效力辨析</div>
+                <div class="question-text">${hint}</div>
+                <div class="law-display">${law.name}</div>
+                <div class="options-grid mode-identify">
+            `;
+
+            const types = ["法律", "行政法规", "部门规章", "地方性法规", "地方政府规章"];
+            let options = [law.type];
+            while(options.length < 4) {
+                const t = types[Math.floor(Math.random() * types.length)];
+                if(!options.includes(t)) options.push(t);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(opt => {
+                html += `<button class="option-btn" data-val="${opt}" onclick="Game.checkAnswer(this)">${opt}</button>`;
+            });
+            html += `</div>`;
+
+            document.getElementById('game-content').innerHTML = html;
+        },
+
+        // --- 核心修改：严谨的比较逻辑检查 ---
+        checkComparable(lawA, lawB) {
+            // 1. 基础等级检查：等级相同不能比
+            if (lawA.level === lawB.level) return false;
+
+            const typeA = lawA.type;
+            const typeB = lawB.type;
+            const hasDept = (typeA === '部门规章' || typeB === '部门规章');
+            const hasLocal = (typeA.includes('地方') || typeB.includes('地方')); // 包含"地方性法规"或"地方政府规章"
+
+            // 2. 法律禁区检查：部门规章 vs 地方派 = 禁止比较
+            if (hasDept && hasLocal) {
+                return false; 
+            }
+
+            return true;
+        },
+
+        setupCompareMode() {
+            let lawA, lawB;
+            let attempts = 0;
+            let isValid = false;
+            
+            while (!isValid && attempts < 200) {
+                attempts++;
+                lawA = this.getRandomLaw();
+                lawB = this.getRandomLaw();
+                
+                if (lawA && lawB) {
+                    // 使用新的严谨判定函数
+                    if (this.checkComparable(lawA, lawB)) {
+                        isValid = true;
+                    }
+                }
+            }
+            
+            // 兜底：如果随机失败，强制出一道绝对没问题的题（法律 vs 行政法规）
+            if (!isValid) {
+                lawA = LAW_DB[0]; // 法律
+                lawB = LAW_DB[5]; // 行政法规
+            }
+
+            const winnerIndex = lawA.level > lawB.level ? 0 : 1;
+            this.currentData = { answerValue: String(winnerIndex), mode: 'compare', lawA, lawB };
+
+            let html = `
+                <div class="question-badge">⚖️ 效力比拼</div>
+                <div class="question-text">根据上位法优于下位法原则，谁的效力更高？</div>
+                <div class="options-grid mode-compare" style="margin-top:20px">
+                    <button class="option-btn" data-val="0" onclick="Game.checkAnswer(this)">
+                        <div style="font-weight:bold; color:#2c3e50;">A. ${lawA.name}</div>
+                    </button>
+                    <div style="text-align:center; color:#95a5a6; font-size:0.9rem;">VS</div>
+                    <button class="option-btn" data-val="1" onclick="Game.checkAnswer(this)">
+                        <div style="font-weight:bold; color:#2c3e50;">B. ${lawB.name}</div>
+                    </button>
+                </div>
+            `;
+            document.getElementById('game-content').innerHTML = html;
+        },
+
+        checkAnswer(btnElem) {
+            const userSelection = btnElem.getAttribute('data-val');
+            
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            const isCorrect = userSelection === this.currentData.answerValue;
+            const feedbackEl = document.getElementById('feedback');
+            
+            if (isCorrect) {
+                this.score += 10;
+                this.streak += 1;
+                btnElem.classList.add('correct');
+                
+                if (this.currentData.mode === 'identify' && this.currentData.law.isTrap) {
+                     feedbackEl.className = 'feedback-area visible feedback-success';
+                     feedbackEl.innerHTML = `<strong>✅ 漂亮！</strong><br>没有被“规定”二字迷惑，国务院发布的《特别规定》属于<strong>行政法规</strong>。`;
+                } else {
+                     feedbackEl.className = 'feedback-area visible feedback-success';
+                     feedbackEl.innerHTML = `<strong>✅ 回答正确！</strong>`;
+                }
+
+            } else {
+                this.streak = 0;
+                btnElem.classList.add('wrong');
+                feedbackEl.className = 'feedback-area visible feedback-error';
+                
+                let explanation = '';
+                if (this.currentData.mode === 'identify') {
+                    if (this.currentData.law.isTrap) {
+                        explanation = `❌ 错误。<br>《女职工劳动保护特别规定》是国务院令，属于<strong>行政法规</strong>。`;
+                    } else {
+                        explanation = `❌ 错误。该文件属于【${this.currentData.answerValue}】。`;
+                    }
+                } else {
+                    const winner = this.currentData.answerValue === '0' ? this.currentData.lawA : this.currentData.lawB;
+                    const loser = this.currentData.answerValue === '0' ? this.currentData.lawB : this.currentData.lawA;
+                    const cleanWinner = winner.name.replace(/<[^>]+>/g, '');
+                    const cleanLoser = loser.name.replace(/<[^>]+>/g, '');
+                    explanation = `❌ 错误。<br>【${winner.type}】效力 高于 【${loser.type}】。`;
+                }
+                feedbackEl.innerHTML = explanation;
+
+                allBtns.forEach(b => { 
+                    if(b.getAttribute('data-val') === this.currentData.answerValue) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+
+            this.updateStats();
+            document.getElementById('next-btn').style.display = 'block';
+        },
+      
+        updateStats() {
+            document.getElementById('score').innerText = this.score;
+            document.getElementById('streak').innerText = this.streak;
+        }
+    };
+
+    Game.init();
+
+})();
+</script>
+</body>
+</html>
